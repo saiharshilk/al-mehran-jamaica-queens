@@ -56,7 +56,7 @@ function Art({
   ][kind];
   return (
     <div ref={ref} className={"art art" + kind} role="img" aria-label={name}>
-      {!ready && <img src={base + kind + ".webp"} alt={name} />}
+      {(!ready || reduce) && <img src={base + kind + ".webp"} alt={name} />}
       {show && !reduce && (
         <Suspense>
           <Scene {...{ kind, start, count, tilt }} ready={() => R(true)} />
@@ -64,7 +64,13 @@ function Art({
       )}
       {kind === 1 && !ready && !!start && (
         <svg viewBox="0 0 300 200">
-          <ellipse cx="225" cy="96" rx="37" ry="35" fill="#edb465" />
+          <ellipse
+            cx={count ? "225" : "76"}
+            cy="96"
+            rx="37"
+            ry="35"
+            fill={count ? "#edb465" : "#fff1ce"}
+          />
         </svg>
       )}
       {kind === 0 &&
@@ -94,14 +100,23 @@ function Oven() {
     [count, C] = useState(0),
     [busy, B] = useState(false),
     reduce = useReducedMotion();
+  const bakeButton = useRef<HTMLButtonElement>(null);
   return (
     <section id="Tandoor" className="split">
-      <Art kind={1} start={start} count={count} />
+      <button
+        aria-label="Place naan in the tandoor"
+        disabled={busy}
+        onClick={() => bakeButton.current?.click()}
+        className="oven"
+      >
+        <Art kind={1} start={start} count={count} />
+      </button>
       <div>
         <em>Fresh off the tandoor!</em>
         <h2>Try the tandoor</h2>
         <button
           className="btn"
+          ref={bakeButton}
           disabled={busy}
           onClick={() => {
             A(performance.now());
@@ -287,7 +302,9 @@ function App() {
           >
             <h1>{b.short}</h1>
             <b>RESTAURANT</b>
-            <h3>Pakistani comfort food in Jamaica, Queens</h3>
+            <div className="tagline">
+              Pakistani comfort food in Jamaica, Queens
+            </div>
             <p>
               {b.halal} · Dine-in · Takeaway · Delivery · Catering · {b.price}
             </p>

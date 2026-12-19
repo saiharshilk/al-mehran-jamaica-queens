@@ -142,6 +142,7 @@ h1 {
   background: currentColor;
 }
 h3,
+.tagline,
 blockquote {
   font:
     700 clamp(23px, 2vw, 34px)/1.25 Fraunces,
@@ -419,7 +420,7 @@ aside {
   .sign p {
     padding-inline: 20px;
   }
-  .sign h3 {
+  .sign .tagline {
     padding-inline: 5%;
   }
 }
@@ -521,4 +522,25 @@ aside {
   .string i:nth-child(n + 4) {
     display: none;
   }
+}
+.oven,
+.oven .art {
+  display: block;
+  width: 100%;
+}
+footer:after {
+  filter: none;
+  background: url(../../public/block.svg) center/auto 100%;
+  border: none;
+}
+#Catering {
+  position: relative;
+}
+#Catering:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(../../public/block.svg);
+  opacity: 0.045;
+  pointer-events: none;
 }

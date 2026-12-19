@@ -254,6 +254,36 @@ function model(kind: number) {
       },
       fire,
     );
+  const seconds = { value: 0 },
+    toast = { value: 0 };
+  if (kind === 0) {
+    const flames = fire.children[0] as T.InstancedMesh<
+      T.BufferGeometry,
+      T.MeshStandardMaterial
+    >;
+    flames.material.onBeforeCompile = (shader) => {
+      shader.uniforms.seconds = seconds;
+      shader.vertexShader =
+        "uniform float seconds; varying float heightV;\n" +
+        shader.vertexShader.replace(
+          "#include <begin_vertex>",
+          `
+        vec3 transformed=position;
+        heightV=position.y+.5;
+        float phase=seconds*7.+instanceMatrix[3].x*6.;
+        transformed.x+=heightV*heightV*sin(phase)*.65;
+        transformed.y+=heightV*sin(phase)*.12;`,
+        );
+      shader.fragmentShader =
+        "varying float heightV;\n" +
+        shader.fragmentShader.replace(
+          "#include <opaque_fragment>",
+          `
+        outgoingLight=mix(vec3(4.,1.32,.065),vec3(1.,.074,.008),heightV);
+        #include <opaque_fragment>`,
+        );
+    };
+  }
   const sparks = batch(85, new T.OctahedronGeometry(), (o) => {
     o.position.set(
       kind ? rand() * 2 - 1.8 : rand() * 14 - 7,
@@ -271,6 +301,18 @@ function model(kind: number) {
     0,
     bread,
   );
+  dough.material.onBeforeCompile = (shader) => {
+    shader.uniforms.toast = toast;
+    shader.fragmentShader =
+      "uniform float toast;\n" +
+      shader.fragmentShader.replace(
+        "#include <color_fragment>",
+        `
+      #include <color_fragment>
+      float blister=sin(vViewPosition.x*32.)*cos(vViewPosition.y*24.);
+      diffuseColor.rgb*=1.-toast*.64*smoothstep(.25,.95,blister);`,
+      );
+  };
   const pos = dough.geometry.attributes.position,
     raw = pos.array.slice();
   batch(
@@ -285,7 +327,19 @@ function model(kind: number) {
     },
     bread,
   );
-  return { root, fire, lid, trays, bread, dough, pos, raw, sparks };
+  return {
+    seconds,
+    toast,
+    root,
+    fire,
+    lid,
+    trays,
+    bread,
+    dough,
+    pos,
+    raw,
+    sparks,
+  };
 }
 function World(p: Props) {
   const m = useMemo(() => model(p.kind), [p.kind]);
@@ -295,6 +349,8 @@ function World(p: Props) {
       k = p.kind,
       v = Math.min(1, t * 2),
       u = p.start ? Math.min(1, (performance.now() - p.start) / 3500) : 1;
+    m.seconds.value = t;
+    m.toast.value = u;
     if (t > 0.12) p.ready();
     camera.position.set(
       pointer.x * 0.34 + p.tilt,
@@ -310,7 +366,7 @@ function World(p: Props) {
     m.lid.position.z = (k ? v : 1) * -2.44;
     m.lid.position.y = 0.48 + (k ? v : 1) * 0.56;
     m.trays.position.x = 3 * (1 - v);
-    m.fire.scale.y = 1;
+    m.fire.scale.y = 1 + 0.32 * Math.max(0, 1 - t * 2);
     m.fire.scale.x = 1 + 0.035 * Math.sin(t * 10);
     m.fire.position.y = 0.06 * Math.sin(t * 9);
     m.sparks.position.y = (t * 0.42) % 2;
