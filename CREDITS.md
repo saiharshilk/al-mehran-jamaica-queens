@@ -1,0 +1,1 @@
+Anton, Fraunces, Caveat Brush and Inter are locally bundled via Fontsource under SIL OFL. See corresponding packages for licenses. All models and graphics are procedural or original SVGs. No external models or listing photos.
