@@ -25,4 +25,4 @@ For a custom domain verify it in GitHub, configure Pages settings, add public/CN
 - Would you like the site added as the Website on your Google Business Profile?
 
 ## Lighthouse
-First live mobile audit scored 92 Performance, 98 Accessibility, 100 Best Practices and 66 SEO. The only failed SEO audit was crawlability because the public concept deliberately uses noindex. An isolated local production build with isApprovedByOwner enabled scored 100 SEO. The public approval flag remains false.
+Live mobile audit on a371d29 scored 92 Performance, 100 Accessibility, 100 Best Practices and 66 SEO. The only failed SEO audit was crawlability because the public concept deliberately uses noindex. An isolated local production build with isApprovedByOwner enabled scored 100 SEO. The public approval flag remains false.
